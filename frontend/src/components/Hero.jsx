@@ -41,8 +41,25 @@ export default function Hero() {
         <div className="absolute bottom-20 end-10 w-96 h-96 bg-accent-400 rounded-full blur-3xl" />
       </div>
 
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-32 lg:py-40 w-full">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 lg:py-40 w-full">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+
+          {/* === IMAGE HERO MOBILE : première chose visible sur téléphone === */}
+          <motion.div
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.1 }}
+            className="lg:hidden col-span-1 w-full"
+          >
+            <div className="relative w-full rounded-3xl overflow-hidden shadow-2xl border border-white/10" style={{ aspectRatio: '4/5' }}>
+              <img
+                src={packImage}
+                alt="BiologyBooks Pack"
+                className="w-full h-full object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-primary-900/60 via-transparent to-transparent" />
+            </div>
+          </motion.div>
           {/* Left Column: Text Content */}
           <div className="lg:col-span-7 flex flex-col justify-start">
             <motion.div
@@ -71,21 +88,7 @@ export default function Hero() {
               )}
             </div>
 
-            {/* Pack Image - Mobile Only */}
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.5, delay: 0.3 }}
-              className="lg:hidden my-6 relative flex justify-center group"
-            >
-              <div className="relative max-w-sm w-full aspect-[4/3] rounded-3xl overflow-hidden bg-white/5 border border-white/10 p-4 backdrop-blur-sm shadow-2xl flex items-center justify-center">
-                <img
-                  src={packImage}
-                  alt="BiologyBooks Pack"
-                  className="max-h-[220px] object-contain drop-shadow-[0_15px_15px_rgba(0,0,0,0.5)] transition-transform duration-500 group-hover:scale-105"
-                />
-              </div>
-            </motion.div>
+
 
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
