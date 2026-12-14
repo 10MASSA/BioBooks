@@ -7,5 +7,11 @@
       "source": "/(.*)",
       "destination": "/index.html"
     }
-  ]
+  ],
+  "functions": {
+    "api/page.js": {
+      "includeFiles": "frontend/dist/index.html",
+      "maxDuration": 15
+    }
+  }
 }
