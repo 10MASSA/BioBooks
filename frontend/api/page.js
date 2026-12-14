@@ -10,7 +10,13 @@ import { fileURLToPath } from 'url'
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
 const SITE_URL = 'https://bio-books-hzff.vercel.app/'
-const API_URL = (process.env.API_URL || process.env.VITE_API_URL || 'https://biobooks-backend.onrender.com').replace(/\/+$/, '')
+// Même règle que API_URL dans frontend/src/utils/constants.js :
+// une ancienne adresse Railway est ignorée au profit de Render.
+const API_URL = (() => {
+  const envUrl = process.env.API_URL || process.env.VITE_API_URL
+  if (!envUrl || envUrl.includes('railway')) return 'https://biobooks-backend.onrender.com'
+  return envUrl.replace(/\/+$/, '')
+})()
 const OG_TITLE = 'BiologyBooks | Librairie de Biologie'
 const OG_WIDTH = 1200
 const OG_HEIGHT = 630
@@ -90,6 +96,7 @@ export default async function handler(req, res) {
 
   let price = null
   let heroUrl = null
+  let backendError = null
   try {
     // Le backend Render peut mettre du temps à se réveiller.
     const [products, content] = await Promise.all([
@@ -105,7 +112,8 @@ export default async function handler(req, res) {
       : []
     heroUrl = heroGallery.length > 0 ? heroGallery[0].image_url : (pack?.image_url || null)
   } catch (err) {
-    console.error('[og] backend:', err.message)
+    backendError = err.name === 'AbortError' ? 'timeout' : err.message
+    console.error('[og] backend:', backendError)
   }
 
   const image = toOgImage(heroUrl || FALLBACK_HERO, origin)
@@ -129,7 +137,11 @@ export default async function handler(req, res) {
     `<meta name="twitter:image" content="${escapeAttr(image.url)}" />`,
   ].filter(Boolean).map((t) => `    ${t}`).join('\n')
 
-  const out = stripShareTags(html).replace(/\s*<\/head>/, `\n${tags}\n  </head>`)
+  // Petit diagnostic invisible pour les visiteurs (aide à vérifier l'aperçu).
+  const status = backendError
+    ? `<!-- og: backend indisponible (${escapeAttr(backendError).replace(/--/g, '-')}) -->`
+    : `<!-- og: prix ${escapeAttr(price)} DA -->`
+  const out = stripShareTags(html).replace(/\s*<\/head>/, `\n${tags}\n    ${status}\n  </head>`)
 
   res.statusCode = 200
   res.setHeader('Content-Type', 'text/html; charset=utf-8')
