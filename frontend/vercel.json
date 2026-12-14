@@ -4,5 +4,11 @@
       "source": "/(.*)",
       "destination": "/index.html"
     }
-  ]
+  ],
+  "functions": {
+    "api/page.js": {
+      "includeFiles": "dist/index.html",
+      "maxDuration": 15
+    }
+  }
 }

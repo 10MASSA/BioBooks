@@ -1,10 +1,13 @@
 // Page d'accueil servie aux robots de partage (Facebook, WhatsApp...).
 // Elle reprend le index.html du site et y écrit les balises Open Graph
 // avec le prix réel du pack et l'image hero, lus sur le backend.
-// Les visiteurs normaux ne passent pas par ici (voir middleware.js).
+// Les visiteurs normaux ne passent pas par ici (voir frontend/middleware.js).
 
-const fs = require('fs')
-const path = require('path')
+import fs from 'fs'
+import path from 'path'
+import { fileURLToPath } from 'url'
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
 const SITE_URL = 'https://bio-books-hzff.vercel.app/'
 const API_URL = (process.env.API_URL || process.env.VITE_API_URL || 'https://biobooks-backend.onrender.com').replace(/\/+$/, '')
@@ -36,8 +39,9 @@ async function fetchJson(url, timeoutMs) {
 
 async function loadIndexHtml(origin) {
   const candidates = [
+    path.join(process.cwd(), 'dist', 'index.html'),
+    path.join(__dirname, '..', 'dist', 'index.html'),
     path.join(process.cwd(), 'frontend', 'dist', 'index.html'),
-    path.join(__dirname, '..', 'frontend', 'dist', 'index.html'),
   ]
   for (const file of candidates) {
     try {
@@ -70,7 +74,7 @@ function stripShareTags(html) {
     .replace(/[ \t]*<meta\s+name="description"[^>]*>[ \t]*\r?\n?/gi, '')
 }
 
-module.exports = async function handler(req, res) {
+export default async function handler(req, res) {
   const host = req.headers['x-forwarded-host'] || req.headers.host
   const origin = host ? `https://${host}` : SITE_URL.replace(/\/$/, '')
 
