@@ -118,10 +118,12 @@ export default async function handler(req, res) {
 
   const image = toOgImage(heroUrl || FALLBACK_HERO, origin)
   const description = price ? `Deux livres pour le prix de ${price} DA` : null
+  // Titre affiché par Facebook : contient le prix réel quand il est connu.
+  const title = price ? `BiologyBooks | ${description}` : OG_TITLE
 
   const tags = [
     description && `<meta name="description" content="${escapeAttr(description)}" />`,
-    `<meta property="og:title" content="${escapeAttr(OG_TITLE)}" />`,
+    `<meta property="og:title" content="${escapeAttr(title)}" />`,
     description && `<meta property="og:description" content="${escapeAttr(description)}" />`,
     `<meta property="og:type" content="website" />`,
     `<meta property="og:url" content="${escapeAttr(SITE_URL)}" />`,
@@ -130,9 +132,9 @@ export default async function handler(req, res) {
     image.sized && `<meta property="og:image:type" content="image/jpeg" />`,
     image.sized && `<meta property="og:image:width" content="${OG_WIDTH}" />`,
     image.sized && `<meta property="og:image:height" content="${OG_HEIGHT}" />`,
-    `<meta property="og:image:alt" content="${escapeAttr(OG_TITLE)}" />`,
+    `<meta property="og:image:alt" content="${escapeAttr(title)}" />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
-    `<meta name="twitter:title" content="${escapeAttr(OG_TITLE)}" />`,
+    `<meta name="twitter:title" content="${escapeAttr(title)}" />`,
     description && `<meta name="twitter:description" content="${escapeAttr(description)}" />`,
     `<meta name="twitter:image" content="${escapeAttr(image.url)}" />`,
   ].filter(Boolean).map((t) => `    ${t}`).join('\n')
