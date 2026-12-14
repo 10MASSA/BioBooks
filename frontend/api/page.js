@@ -147,11 +147,11 @@ export default async function handler(req, res) {
 
   res.statusCode = 200
   res.setHeader('Content-Type', 'text/html; charset=utf-8')
-  // Prix trouvé : gardé 5 min en cache, puis rafraîchi en arrière-plan.
+  // Prix trouvé : gardé 1 min en cache, puis rafraîchi en arrière-plan.
   // Backend indisponible : pas de cache, la prochaine visite réessaie.
   res.setHeader(
     'Cache-Control',
-    price ? 'public, max-age=0, s-maxage=300, stale-while-revalidate=604800' : 'public, max-age=0, s-maxage=0, must-revalidate'
+    price ? 'public, max-age=0, s-maxage=60, stale-while-revalidate=604800' : 'public, max-age=0, s-maxage=0, must-revalidate'
   )
   res.end(out)
 }
